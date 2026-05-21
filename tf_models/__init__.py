@@ -1,5 +1,5 @@
 """
-TensorFlow Models Package for Gaze Correction
+TensorFlow models package for Lolleris gaze correction.
 
 This package provides versioned gaze correction models.
 

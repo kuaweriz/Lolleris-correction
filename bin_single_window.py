@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
-"""
-Single Window Gaze Correction Application
+"""Lolleris camera application.
 
-A simplified gaze correction implementation using a single window.
+Single-window reading stabilization preview with camera controls.
 
 Usage:
-    python bin_single_window.py                      # Use dlib backend
-    python bin_single_window.py --backend mediapipe  # Use mediapipe backend
+    python bin_single_window.py                      # Use MediaPipe backend
+    python bin_single_window.py --backend dlib       # Use optional dlib backend
     python bin_single_window.py --camera 1           # Use camera device 1
 
 Controls:
-    - 'g': Toggle gaze correction on/off
+    - 'g': Toggle stabilization on/off
     - 'c': Toggle calibration mode
     - 'q': Quit
 """
@@ -18,11 +17,16 @@ Controls:
 import cv2
 from displayers.dis_single_window import SingleWindowGazeCorrector, DisplayConfig
 from displayers.face_predictor import create_face_predictor
+from utils.camera_selection import choose_camera_id
 
 
 def detect_camera_resolution(camera_id: int) -> tuple[int, int]:
     """
-    Detect the actual resolution of the specified camera.
+    Return the initial preview resolution.
+
+    The live window updates itself from the first real frame. Avoid opening the
+    camera here: on macOS, quickly opening and closing the same device before
+    the main stream starts can leave AVFoundation returning blank frames.
     
     Args:
         camera_id: Camera device ID
@@ -30,34 +34,24 @@ def detect_camera_resolution(camera_id: int) -> tuple[int, int]:
     Returns:
         Tuple of (width, height) in pixels
     """
-    cap = cv2.VideoCapture(camera_id)
-    if not cap.isOpened():
-        print(f"Warning: Could not open camera {camera_id}, using default resolution")
-        return (640, 480)
-    
-    # Get the actual resolution
-    width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
-    height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-    cap.release()
-    
-    print(f"Detected camera resolution: {width}x{height}")
-    return (width, height)
+    print(f"Initial camera resolution: 1280x720 for camera {camera_id}")
+    return (1280, 720)
 
 
 def main():
     import argparse
 
     parser = argparse.ArgumentParser(
-        description="Single Window Gaze Correction",
+        description="Lolleris neural eye-contact camera",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Controls:
-  'g' - Toggle gaze correction on/off
+  'g' - Toggle stabilization on/off
   'c' - Toggle calibration mode
   'q' - Quit the application
 
 Examples:
-  %(prog)s                         # Use default dlib backend
+  %(prog)s                         # Use default MediaPipe backend
   %(prog)s --backend mediapipe     # Use MediaPipe for face detection
   %(prog)s --camera 1              # Use camera device 1
         """,
@@ -65,15 +59,15 @@ Examples:
     parser.add_argument(
         "--backend",
         type=str,
-        default="dlib",
+        default="mediapipe",
         choices=["dlib", "mediapipe"],
-        help="Face detection backend (default: dlib)",
+        help="Face detection backend (default: mediapipe)",
     )
     parser.add_argument(
         "--camera",
         type=int,
-        default=0,
-        help="Camera device ID (default: 0)",
+        default=-1,
+        help="Camera device ID (default: auto-select physical camera)",
     )
     parser.add_argument(
         "--config",
@@ -83,8 +77,10 @@ Examples:
     )
     args = parser.parse_args()
 
+    camera_id = choose_camera_id(args.camera)
+
     # Detect camera resolution
-    video_size = detect_camera_resolution(args.camera)
+    video_size = detect_camera_resolution(camera_id)
     
     # Calculate appropriate face detection size (half resolution)
     face_detect_size = (video_size[0] // 2, video_size[1] // 2)
@@ -104,7 +100,7 @@ Examples:
     corrector = SingleWindowGazeCorrector(
         face_predictor=predictor,
         display_config=display_config,
-        camera_id=args.camera,
+        camera_id=camera_id,
         config_path=args.config,
     )
     corrector.run()

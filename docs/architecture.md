@@ -1,11 +1,11 @@
 # Architecture & Module Documentation
 
-> Developer reference for the Gaze Correction Camera system.
+> Developer reference for the Lolleris system.
 > For user-facing setup and usage, see the [README](../README.md).
 
 ## System Overview
 
-This is a **real-time gaze correction system** that redirects eye gaze in video streams to create natural eye contact during video calls. The system uses face detection, facial landmarks, and deep learning models to warp eye regions.
+This is a **real-time Lolleris gaze stabilization system** that redirects eye gaze in video streams, detects READ vs LIVE motion, and gives the local READ agent enough telemetry to tune safely. The system uses face detection, facial landmarks, replay diagnostics, and deep learning models to warp eye regions.
 
 ## File Structure & Module Organization
 
@@ -53,7 +53,7 @@ The `displayers/` directory contains the main business logic components:
 - Eye center coordinates
 - Original positions in frame
 
-#### gaze_corrector.py — Gaze Correction Model
+#### gaze_corrector_v1.py — Lolleris Correction Model
 
 **Purpose**: Wraps TensorFlow models for eye gaze correction
 
@@ -237,8 +237,8 @@ Corrected Eye Image
               │
               ↓
 ┌──────────────────────────────────────────────────────────────────┐
-│                   GAZE CORRECTION LAYER                          │
-│                 (displayers/gaze_corrector.py)                   │
+│                   LOLLERIS CORRECTION LAYER                      │
+│                 (model_managers/gaze_corrector_v1.py)            │
 ├──────────────────────────────────────────────────────────────────┤
 │  For each eye:                                                   │
 │    1. Calculate 3D eye position from landmarks                   │

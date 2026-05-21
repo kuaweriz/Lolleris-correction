@@ -1,5 +1,5 @@
 """
-Spatial Transformation Module for Gaze Correction
+Spatial transformation module for Lolleris gaze correction.
 
 This module provides differentiable spatial transformation operations
 that warp images based on optical flow fields. It's used to apply

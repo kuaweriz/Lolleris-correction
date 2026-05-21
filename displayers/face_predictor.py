@@ -23,6 +23,9 @@ class EyeLandmarks:
 
     points: list[tuple[int, int]]  # 6 points for each eye
     center: tuple[float, float]  # Eye center (x, y)
+    openness: float = 1.0  # Eye aspect ratio, lower means more closed
+    pupil_offset: tuple[float, float] = (0.0, 0.0)  # normalized iris offset from eye center
+    pupil_center: Optional[tuple[float, float]] = None  # Iris center (x, y) in original frame
 
 
 @dataclass
@@ -38,6 +41,10 @@ class EyeData:
     original_size: tuple[int, int] # (height, width) before resize
     top_left: tuple[int, int]      # (row, col) position in original frame
     center: tuple[float, float]    # Eye center (x, y) in original frame
+    openness: float = 1.0          # Eye aspect ratio, lower means more closed
+    pupil_offset: tuple[float, float] = (0.0, 0.0)
+    pupil_center: Optional[tuple[float, float]] = None  # Iris center in model input pixels
+    mask_points: Optional[list[tuple[float, float]]] = None  # Eye contour in model input pixels
 
 
 @dataclass
@@ -69,6 +76,18 @@ class EyeExtractionConfig:
 
     input_size: tuple[int, int] = (48, 64)  # (height, width) for model input
     ef_dim: int = 12  # Feature dimension (6 points * 2 coords)
+
+
+def compute_eye_openness(points: list[tuple[int, int]]) -> float:
+    """Return eye aspect ratio from six eye contour landmarks."""
+    if len(points) < 6:
+        return 1.0
+
+    pts = np.asarray(points, dtype=np.float32)
+    eye_width = max(float(np.linalg.norm(pts[3] - pts[0])), 1.0)
+    vertical_a = float(np.linalg.norm(pts[1] - pts[5]))
+    vertical_b = float(np.linalg.norm(pts[2] - pts[4]))
+    return (vertical_a + vertical_b) / (2.0 * eye_width)
 
 
 class FacePredictor(ABC):
@@ -113,7 +132,11 @@ class DlibFacePredictor(FacePredictor):
     RIGHT_EYE_INDICES = [36, 37, 38, 39, 40, 41]  # Right eye from viewer's perspective
     LEFT_EYE_INDICES = [42, 43, 44, 45, 46, 47]  # Left eye from viewer's perspective
 
-    def __init__(self, predictor_path: str = "./lm_feat/shape_predictor_68_face_landmarks.dat"):
+    def __init__(
+        self,
+        predictor_path: str = "./lm_feat/shape_predictor_68_face_landmarks.dat",
+        detect_max_side: int = 720,
+    ):
         """
         Initialize dlib face predictor.
 
@@ -125,6 +148,7 @@ class DlibFacePredictor(FacePredictor):
         self.detector = dlib.get_frontal_face_detector()
         self.predictor = dlib.shape_predictor(predictor_path)
         self._dlib = dlib  # Keep reference for rectangle creation
+        self.detect_max_side = detect_max_side
 
     def _detect_faces(self, gray_frame: np.ndarray) -> list:
         """Detect faces using dlib's HOG-based detector."""
@@ -151,14 +175,22 @@ class DlibFacePredictor(FacePredictor):
             (shape.part(i).x, shape.part(i).y) for i in self.LEFT_EYE_INDICES
         ]
         left_center = self._compute_eye_center(shape, 42, 45)
-        left_eye = EyeLandmarks(points=left_eye_points, center=left_center)
+        left_eye = EyeLandmarks(
+            points=left_eye_points,
+            center=left_center,
+            openness=compute_eye_openness(left_eye_points),
+        )
 
         # Extract right eye landmarks (36-41)
         right_eye_points = [
             (shape.part(i).x, shape.part(i).y) for i in self.RIGHT_EYE_INDICES
         ]
         right_center = self._compute_eye_center(shape, 36, 39)
-        right_eye = EyeLandmarks(points=right_eye_points, center=right_center)
+        right_eye = EyeLandmarks(
+            points=right_eye_points,
+            center=right_center,
+            openness=compute_eye_openness(right_eye_points),
+        )
 
         return FaceLandmarks(
             left_eye=left_eye, right_eye=right_eye, raw_shape=shape
@@ -236,6 +268,13 @@ class DlibFacePredictor(FacePredictor):
         lt_coord = (top, left)
 
         img_eye = cv2.resize(img_eye, (size_I[1], size_I[0]))
+        mask_points = [
+            (
+                (pt[0] - lt_coord[1]) * size_I[1] / ori_size[1],
+                (pt[1] - lt_coord[0]) * size_I[0] / ori_size[0],
+            )
+            for pt in points
+        ]
 
         # Create anchor maps
         ach_map = None
@@ -259,12 +298,23 @@ class DlibFacePredictor(FacePredictor):
             else:
                 ach_map = np.concatenate((ach_map, ach_map_x, ach_map_y), axis=2)
 
+        pupil_center = None
+        if eye_landmarks.pupil_center is not None:
+            pupil_center = (
+                (eye_landmarks.pupil_center[0] - lt_coord[1]) * size_I[1] / ori_size[1],
+                (eye_landmarks.pupil_center[1] - lt_coord[0]) * size_I[0] / ori_size[0],
+            )
+
         return EyeData(
             image=img_eye / 255.0,
             anchor_map=ach_map,
             original_size=ori_size,
             top_left=lt_coord,
             center=eye_landmarks.center,
+            openness=eye_landmarks.openness,
+            pupil_offset=eye_landmarks.pupil_offset,
+            pupil_center=pupil_center,
+            mask_points=mask_points,
         )
 
     def list_eye_data(
@@ -274,18 +324,30 @@ class DlibFacePredictor(FacePredictor):
     ) -> list[FaceData]:
         """Detect faces and extract eye data for gaze correction."""
         results: list[FaceData] = []
-        
-        # Detect faces on grayscale
+
+        # Detect on a smaller grayscale frame, then predict landmarks against the
+        # full frame. Dlib HOG face detection is the expensive part of the loop.
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-        faces = self._detect_faces(gray)
-        
-        for face in faces:
-            # Get landmarks (no scaling needed when using full frame)
-            landmarks = self._predict_landmarks(gray, face, (1.0, 1.0))
+        detect_gray = gray
+        x_ratio = 1.0
+        y_ratio = 1.0
+        frame_h, frame_w = gray.shape[:2]
+        max_side = max(frame_w, frame_h)
+        if max_side > self.detect_max_side:
+            scale = self.detect_max_side / max_side
+            detect_w = max(1, int(frame_w * scale))
+            detect_h = max(1, int(frame_h * scale))
+            detect_gray = cv2.resize(gray, (detect_w, detect_h), interpolation=cv2.INTER_AREA)
+            x_ratio = frame_w / detect_w
+            y_ratio = frame_h / detect_h
+
+        faces = self._detect_faces(detect_gray)
+
+        for face in faces[:1]:
+            landmarks = self._predict_landmarks(gray, face, (x_ratio, y_ratio))
             if landmarks is None:
                 continue
-            
-            # Extract eye data
+
             face_data = self._extract_eye_data(frame, landmarks, config)
             results.append(face_data)
         
@@ -308,12 +370,11 @@ class MediaPipeFacePredictor(FacePredictor):
     # Right eye (from viewer's perspective): 33, 160, 158, 133, 153, 144
     LEFT_EYE_INDICES = [362, 385, 387, 263, 373, 380]
     RIGHT_EYE_INDICES = [33, 160, 158, 133, 153, 144]
+    LEFT_IRIS_INDICES = [473, 474, 475, 476, 477]
+    RIGHT_IRIS_INDICES = [468, 469, 470, 471, 472]
 
-    # TODO: For eye center calculation
-    # LEFT_EYE_CORNERS = (362, 263)
-    # RIGHT_EYE_CORNERS = (33, 133)
-    LEFT_EYE_CORNERS = (474, 476)
-    RIGHT_EYE_CORNERS = (471, 469)
+    LEFT_EYE_CORNERS = (362, 263)
+    RIGHT_EYE_CORNERS = (33, 133)
 
     def __init__(self, model_path: str = "./models/face_landmarker.task"):
         """
@@ -391,7 +452,17 @@ class MediaPipeFacePredictor(FacePredictor):
             (landmarks[self.LEFT_EYE_CORNERS[0]].x + landmarks[self.LEFT_EYE_CORNERS[1]].x) * w / 2,
             (landmarks[self.LEFT_EYE_CORNERS[0]].y + landmarks[self.LEFT_EYE_CORNERS[1]].y) * h / 2,
         )
-        left_eye = EyeLandmarks(points=left_eye_points, center=left_center)
+        left_eye = EyeLandmarks(
+            points=left_eye_points,
+            center=left_center,
+            openness=compute_eye_openness(left_eye_points),
+            pupil_offset=self._compute_pupil_offset(
+                landmarks, self.LEFT_IRIS_INDICES, self.LEFT_EYE_CORNERS, w, h
+            ),
+            pupil_center=self._compute_iris_center(
+                landmarks, self.LEFT_IRIS_INDICES, w, h
+            ),
+        )
 
         # Extract right eye landmarks
         right_eye_points = [
@@ -402,9 +473,51 @@ class MediaPipeFacePredictor(FacePredictor):
             (landmarks[self.RIGHT_EYE_CORNERS[0]].x + landmarks[self.RIGHT_EYE_CORNERS[1]].x) * w / 2,
             (landmarks[self.RIGHT_EYE_CORNERS[0]].y + landmarks[self.RIGHT_EYE_CORNERS[1]].y) * h / 2,
         )
-        right_eye = EyeLandmarks(points=right_eye_points, center=right_center)
+        right_eye = EyeLandmarks(
+            points=right_eye_points,
+            center=right_center,
+            openness=compute_eye_openness(right_eye_points),
+            pupil_offset=self._compute_pupil_offset(
+                landmarks, self.RIGHT_IRIS_INDICES, self.RIGHT_EYE_CORNERS, w, h
+            ),
+            pupil_center=self._compute_iris_center(
+                landmarks, self.RIGHT_IRIS_INDICES, w, h
+            ),
+        )
 
         return FaceLandmarks(left_eye=left_eye, right_eye=right_eye, raw_shape=landmarks)
+
+    def _compute_pupil_offset(
+        self, landmarks, iris_indices: list[int], corner_indices: tuple[int, int], w: int, h: int
+    ) -> tuple[float, float]:
+        """Estimate normalized iris movement inside the eye without using it as eye center."""
+        if len(landmarks) <= max(iris_indices):
+            return (0.0, 0.0)
+
+        corner_a = landmarks[corner_indices[0]]
+        corner_b = landmarks[corner_indices[1]]
+        center_x = (corner_a.x + corner_b.x) * w / 2
+        center_y = (corner_a.y + corner_b.y) * h / 2
+        eye_width = max(abs((corner_a.x - corner_b.x) * w), 1.0)
+
+        iris_x = sum(landmarks[i].x * w for i in iris_indices) / len(iris_indices)
+        iris_y = sum(landmarks[i].y * h for i in iris_indices) / len(iris_indices)
+
+        return (
+            max(-1.0, min((iris_x - center_x) / eye_width, 1.0)),
+            max(-1.0, min((iris_y - center_y) / eye_width, 1.0)),
+        )
+
+    def _compute_iris_center(
+        self, landmarks, iris_indices: list[int], w: int, h: int
+    ) -> Optional[tuple[float, float]]:
+        if len(landmarks) <= max(iris_indices):
+            return None
+
+        return (
+            sum(landmarks[i].x * w for i in iris_indices) / len(iris_indices),
+            sum(landmarks[i].y * h for i in iris_indices) / len(iris_indices),
+        )
 
     def _extract_eye_data(
         self,
@@ -460,6 +573,13 @@ class MediaPipeFacePredictor(FacePredictor):
         lt_coord = (top, left)
 
         img_eye = cv2.resize(img_eye, (size_I[1], size_I[0]))
+        mask_points = [
+            (
+                (pt[0] - lt_coord[1]) * size_I[1] / ori_size[1],
+                (pt[1] - lt_coord[0]) * size_I[0] / ori_size[0],
+            )
+            for pt in points
+        ]
 
         # Create anchor maps
         ach_map = None
@@ -483,12 +603,23 @@ class MediaPipeFacePredictor(FacePredictor):
             else:
                 ach_map = np.concatenate((ach_map, ach_map_x, ach_map_y), axis=2)
 
+        pupil_center = None
+        if eye_landmarks.pupil_center is not None:
+            pupil_center = (
+                (eye_landmarks.pupil_center[0] - lt_coord[1]) * size_I[1] / ori_size[1],
+                (eye_landmarks.pupil_center[1] - lt_coord[0]) * size_I[0] / ori_size[0],
+            )
+
         return EyeData(
             image=img_eye / 255.0,
             anchor_map=ach_map,
             original_size=ori_size,
             top_left=lt_coord,
             center=eye_landmarks.center,
+            openness=eye_landmarks.openness,
+            pupil_offset=eye_landmarks.pupil_offset,
+            pupil_center=pupil_center,
+            mask_points=mask_points,
         )
 
     def list_eye_data(
@@ -527,14 +658,14 @@ class MediaPipeFacePredictor(FacePredictor):
 
 
 def create_face_predictor(
-    backend: str = "dlib",
+    backend: str = "mediapipe",
     predictor_path: Optional[str] = None,
 ) -> FacePredictor:
     """
     Factory function to create a face predictor.
 
     Args:
-        backend: "dlib" or "mediapipe"
+        backend: "mediapipe" or optional "dlib"
         predictor_path: Optional path to model file
 
     Returns:

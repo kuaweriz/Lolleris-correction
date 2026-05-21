@@ -1,8 +1,8 @@
-# Gaze Correction Camera
+# Lolleris
 
-**Make natural eye contact on every video call.**
+**Local gaze stabilization and READ-aware eye-contact correction for macOS.**
 
-Gaze Correction Camera is a macOS virtual camera extension that automatically adjusts your eye direction in real-time — so you always look directly at the people you're talking to, even when you're reading notes or looking at your own video tile.
+Lolleris is a local macOS camera app that stabilizes eye contact while you read, detects READ vs LIVE gaze motion, and exposes diagnostics so you can see what the model and READ agent are doing.
 
 <img src="https://github.com/user-attachments/assets/66e2355a-20d7-4ac5-b711-cb1b2ff653d7" style="width: 160px; display: block;">
 
@@ -12,11 +12,15 @@ Gaze Correction Camera is a macOS virtual camera extension that automatically ad
   <img src="https://img.youtube.com/vi/tOobANsNzOQ/0.jpg" style="width: 320px; display: block;">
 </a>
 
-## Download
+## Build And Run
 
-**[⬇️ Download the macOS App](https://drive.google.com/file/d/1E47OZ66YPab1QuTbxN97hL2u3GYwyUbz/view?usp=drive_link)**
+Use the project run script:
 
-Install the `.app`, grant camera access, and you're ready to go.
+```bash
+./script/build_and_run.sh --verify
+```
+
+It builds `/Users/stanislav/Desktop/Lolleris.app`, launches it, and verifies that the app process is running.
 
 ## Requirements
 
@@ -30,7 +34,7 @@ Install the `.app`, grant camera access, and you're ready to go.
 2. **Grant camera access** when prompted by macOS.
 3. **Select your camera** from the dropdown in the top-right corner of the app window.
 4. **Enable gaze correction** using the toggle in the settings panel.
-5. **Set this app as your camera** in Zoom, Teams, FaceTime, or any video app — look for **"Gaze Correction Camera"** in the camera device list.
+5. Open `READ LAB` when you want to see why the READ agent is locking, releasing, or tuning the model.
 
 ## Controls
 
@@ -38,7 +42,13 @@ Install the `.app`, grant camera access, and you're ready to go.
 | --- | ------ |
 | `g` | Toggle gaze correction on / off |
 | `c` | Toggle calibration panel |
-| `q` | Quit |
+| `t` | Open training window |
+| `d` | Open READ diagnostics |
+| `s` | Open settings |
+| `l` | Open logs |
+| `o` | Build/refresh the offline personal model |
+| `a` | Start smart capture |
+| `q` | Hide the main window |
 
 ## Calibration
 
@@ -84,10 +94,7 @@ Download from [GitHub Releases](https://github.com/WangWilly/gaze-correction-cam
 ### Run
 
 ```bash
-# Default (dlib backend)
-poetry run python bin_single_window.py
-
-# MediaPipe backend
+# Default app backend
 poetry run python bin_single_window.py --backend mediapipe
 
 # Specific camera

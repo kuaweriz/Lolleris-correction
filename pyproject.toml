@@ -1,9 +1,9 @@
 [project]
-name = "gaze-correction-cam"
+name = "lolleris"
 version = "0.1.0"
-description = ""
+description = "Independent macOS neural eye-contact preview"
 authors = [
-    {name = "WangWilly",email = "s89667654@gmail.com"}
+    {name = "Stanislav"}
 ]
 readme = "README.md"
 requires-python = ">=3.12"
@@ -25,4 +25,3 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.poetry.group.dev.dependencies]
 black = "^25.1.0"
-
