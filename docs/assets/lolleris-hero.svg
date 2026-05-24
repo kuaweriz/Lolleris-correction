@@ -1,0 +1,81 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">Lolleris hero preview</title>
+  <desc id="desc">A futuristic local gaze stabilization cockpit with camera preview, READ lock telemetry, and an RTX research path.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#061414"/>
+      <stop offset="0.46" stop-color="#0E1016"/>
+      <stop offset="1" stop-color="#160D18"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="92" y1="84" x2="1110" y2="550" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.045"/>
+    </linearGradient>
+    <linearGradient id="line" x1="95" y1="92" x2="1102" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#67F7C6"/>
+      <stop offset="0.52" stop-color="#FFE66D"/>
+      <stop offset="1" stop-color="#B579FF"/>
+    </linearGradient>
+    <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="10" result="blur"/>
+      <feColorMatrix in="blur" type="matrix" values="0 0 0 0 0.45 0 0 0 0 0.95 0 0 0 0 0.78 0 0 0 0.48 0"/>
+      <feBlend in="SourceGraphic" mode="screen"/>
+    </filter>
+    <filter id="panelShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="24" stdDeviation="24" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <path d="M0 494C141 438 228 508 355 456C518 389 602 177 762 170C920 163 998 352 1200 296V630H0V494Z" fill="#65F4C7" opacity="0.045"/>
+  <path d="M0 114C164 182 265 80 409 137C542 190 623 365 758 372C899 379 983 254 1200 342V0H0V114Z" fill="#B579FF" opacity="0.05"/>
+
+  <rect x="72" y="66" width="1056" height="498" rx="34" fill="url(#glass)" stroke="url(#line)" stroke-opacity="0.55" filter="url(#panelShadow)"/>
+  <rect x="104" y="100" width="642" height="430" rx="22" fill="#050706" stroke="#FFFFFF" stroke-opacity="0.12"/>
+  <rect x="129" y="126" width="592" height="380" rx="18" fill="#0B0F0E"/>
+  <path d="M129 418C231 366 308 436 408 386C523 329 581 184 721 215V506H129V418Z" fill="#21342F"/>
+  <circle cx="424" cy="285" r="94" fill="#D7B09E" opacity="0.82"/>
+  <path d="M344 265C377 245 407 247 437 266" stroke="#2B201D" stroke-width="13" stroke-linecap="round"/>
+  <path d="M474 266C506 247 538 247 570 266" stroke="#2B201D" stroke-width="13" stroke-linecap="round"/>
+  <ellipse cx="391" cy="297" rx="39" ry="20" fill="#F0E8DC"/>
+  <ellipse cx="524" cy="297" rx="39" ry="20" fill="#F0E8DC"/>
+  <circle cx="391" cy="297" r="13" fill="#39474B"/>
+  <circle cx="524" cy="297" r="13" fill="#39474B"/>
+  <circle cx="386" cy="292" r="4" fill="#FFFFFF" opacity="0.85"/>
+  <circle cx="519" cy="292" r="4" fill="#FFFFFF" opacity="0.85"/>
+  <path d="M320 206C356 146 523 129 594 205C555 178 450 173 391 184C358 190 339 199 320 206Z" fill="#36241B"/>
+  <rect x="160" y="455" width="528" height="16" rx="8" fill="#FFFFFF" opacity="0.09"/>
+  <rect x="160" y="455" width="302" height="16" rx="8" fill="#67F7C6" opacity="0.65"/>
+
+  <rect x="784" y="100" width="308" height="430" rx="22" fill="#100B10" stroke="#FFFFFF" stroke-opacity="0.13"/>
+  <text x="822" y="156" fill="#F4F2E8" font-family="Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="42" font-weight="700">Lolleris</text>
+  <text x="824" y="186" fill="#C4B7C8" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="17">READ-aware gaze stabilization</text>
+  <rect x="998" y="122" width="64" height="34" rx="17" fill="#67F7C6"/>
+  <circle cx="1045" cy="139" r="12" fill="#0E1016"/>
+
+  <rect x="822" y="226" width="232" height="46" rx="10" fill="#FFFFFF" opacity="0.06" stroke="#FFE66D" stroke-opacity="0.44"/>
+  <text x="842" y="255" fill="#FFE66D" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="17" font-weight="700">READ LOCK</text>
+  <text x="986" y="255" fill="#F5F5F5" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="17" text-anchor="end">local</text>
+
+  <g filter="url(#softGlow)">
+    <line x1="824" y1="318" x2="1054" y2="318" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="8" stroke-linecap="round"/>
+    <line x1="824" y1="318" x2="1016" y2="318" stroke="#67F7C6" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="1016" cy="318" r="12" fill="#67F7C6"/>
+    <line x1="824" y1="374" x2="1054" y2="374" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="8" stroke-linecap="round"/>
+    <line x1="824" y1="374" x2="949" y2="374" stroke="#FFE66D" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="949" cy="374" r="12" fill="#FFE66D"/>
+    <line x1="824" y1="430" x2="1054" y2="430" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="8" stroke-linecap="round"/>
+    <line x1="824" y1="430" x2="902" y2="430" stroke="#B579FF" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="902" cy="430" r="12" fill="#B579FF"/>
+  </g>
+  <text x="824" y="302" fill="#F4F2E8" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="15">stabilizer</text>
+  <text x="824" y="358" fill="#F4F2E8" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="15">read detector</text>
+  <text x="824" y="414" fill="#F4F2E8" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="15">RTX research path</text>
+
+  <rect x="822" y="466" width="108" height="34" rx="8" fill="#67F7C6" opacity="0.18" stroke="#67F7C6" stroke-opacity="0.6"/>
+  <text x="876" y="489" fill="#DFFFF4" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="15" text-anchor="middle">Local</text>
+  <rect x="944" y="466" width="110" height="34" rx="8" fill="#B579FF" opacity="0.16" stroke="#B579FF" stroke-opacity="0.55"/>
+  <text x="999" y="489" fill="#F2E7FF" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="15" text-anchor="middle">Private</text>
+
+  <text x="104" y="586" fill="#C9D4D0" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="17">macOS app today - Windows RTX backend next</text>
+</svg>

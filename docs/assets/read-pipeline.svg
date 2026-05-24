@@ -1,0 +1,53 @@
+<svg width="1100" height="360" viewBox="0 0 1100 360" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">Lolleris pipeline</title>
+  <desc id="desc">Pipeline from camera input to face tracking, READ detection, local model, diagnostics, and corrected output.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1100" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#081313"/>
+      <stop offset="1" stop-color="#140D19"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="62" y1="116" x2="1010" y2="244" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#67F7C6"/>
+      <stop offset="0.5" stop-color="#FFE66D"/>
+      <stop offset="1" stop-color="#B579FF"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-30%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#000" flood-opacity="0.32"/>
+    </filter>
+  </defs>
+  <rect width="1100" height="360" rx="26" fill="url(#bg)"/>
+  <text x="60" y="58" fill="#F4F2E8" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="30" font-weight="750">READ-aware correction loop</text>
+  <text x="60" y="86" fill="#AEBAB5" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="16">Local telemetry keeps the model explainable while the gaze engine stays swappable.</text>
+
+  <path d="M214 176H300" stroke="url(#accent)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M410 176H496" stroke="url(#accent)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M606 176H692" stroke="url(#accent)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M802 176H888" stroke="url(#accent)" stroke-width="4" stroke-linecap="round"/>
+
+  <g filter="url(#shadow)" font-family="Inter, ui-sans-serif, system-ui, sans-serif">
+    <rect x="60" y="126" width="154" height="100" rx="18" fill="#0D1515" stroke="#67F7C6" stroke-opacity="0.45"/>
+    <text x="137" y="165" fill="#F4F2E8" font-size="19" font-weight="700" text-anchor="middle">Camera</text>
+    <text x="137" y="194" fill="#AEBAB5" font-size="13" text-anchor="middle">AVFoundation</text>
+
+    <rect x="300" y="126" width="110" height="100" rx="18" fill="#111315" stroke="#FFFFFF" stroke-opacity="0.14"/>
+    <text x="355" y="165" fill="#F4F2E8" font-size="19" font-weight="700" text-anchor="middle">Face</text>
+    <text x="355" y="194" fill="#AEBAB5" font-size="13" text-anchor="middle">MediaPipe</text>
+
+    <rect x="496" y="126" width="110" height="100" rx="18" fill="#15120D" stroke="#FFE66D" stroke-opacity="0.45"/>
+    <text x="551" y="165" fill="#F4F2E8" font-size="19" font-weight="700" text-anchor="middle">READ</text>
+    <text x="551" y="194" fill="#AEBAB5" font-size="13" text-anchor="middle">intent lock</text>
+
+    <rect x="692" y="126" width="110" height="100" rx="18" fill="#111315" stroke="#FFFFFF" stroke-opacity="0.14"/>
+    <text x="747" y="165" fill="#F4F2E8" font-size="19" font-weight="700" text-anchor="middle">Model</text>
+    <text x="747" y="194" fill="#AEBAB5" font-size="13" text-anchor="middle">local warp</text>
+
+    <rect x="888" y="126" width="154" height="100" rx="18" fill="#130F18" stroke="#B579FF" stroke-opacity="0.45"/>
+    <text x="965" y="165" fill="#F4F2E8" font-size="19" font-weight="700" text-anchor="middle">Output</text>
+    <text x="965" y="194" fill="#AEBAB5" font-size="13" text-anchor="middle">preview / OBS</text>
+  </g>
+
+  <rect x="254" y="270" width="592" height="46" rx="12" fill="#FFFFFF" fill-opacity="0.055" stroke="#FFFFFF" stroke-opacity="0.12"/>
+  <text x="550" y="299" fill="#DDE9E5" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="15" text-anchor="middle">
+    Diagnostics: RIT Replay, READ Agent decisions, local training samples, performance logs
+  </text>
+</svg>
