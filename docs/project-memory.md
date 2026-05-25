@@ -123,6 +123,7 @@ Files to read first:
 README.md
 docs/codex-windows-handoff.md
 docs/windows-rtx-prototype.md
+docs/windows-rtx-exclusive-brief.md
 docs/architecture.md
 docs/project-memory.md
 ```
@@ -159,10 +160,11 @@ Paste this when starting a new Codex session on Windows:
 
 ```text
 Мы продолжаем Lolleris после Mac-сессии. Прочитай docs/project-memory.md и
-docs/codex-windows-handoff.md. Наша цель: минимальный Windows RTX proof of
-concept для реалистичного READ-aware eye rendering. Не повторяй OpenCV
-эксперименты с накладками/ремапами зрачков. main держим безопасным, работаем в
-feature branch, пушим в https://github.com/kuaweriz/Lolleris-correction.git.
+docs/codex-windows-handoff.md, затем docs/windows-rtx-exclusive-brief.md. Наша
+цель: минимальный Windows RTX proof of concept для реалистичного READ-aware eye
+rendering. Не повторяй OpenCV эксперименты с накладками/ремапами зрачков. main
+держим безопасным, работаем в feature branch, пушим в
+https://github.com/kuaweriz/Lolleris-correction.git.
 ```
 
 ## What not to lose

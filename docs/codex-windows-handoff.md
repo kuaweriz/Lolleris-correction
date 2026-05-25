@@ -81,8 +81,10 @@ git checkout -b codex/windows-rtx-poc
 ```text
 README.md
 docs/windows-rtx-prototype.md
+docs/windows-rtx-exclusive-brief.md
 docs/architecture.md
 docs/codex-windows-handoff.md
+docs/project-memory.md
 ```
 
 4. Build a minimal prototype before touching the macOS app shell.
@@ -138,7 +140,8 @@ If the new Windows Codex cannot see the old chat, paste this prompt:
 
 ```text
 We are continuing Lolleris from the Mac Codex session. Read
-docs/codex-windows-handoff.md first. The Mac app is a stable shell; do not
+docs/project-memory.md, docs/codex-windows-handoff.md, and
+docs/windows-rtx-exclusive-brief.md first. The Mac app is a stable shell; do not
 repeat OpenCV iris overlay/remap attempts. Build a minimal Windows RTX proof of
 concept for realistic READ-aware eye rendering. Keep main safe, use a feature
 branch, and push work to https://github.com/kuaweriz/Lolleris-correction.git.
