@@ -115,6 +115,7 @@ until they pass visual quality checks.
 The next renderer work is tracked here:
 
 - [Windows RTX Prototype Plan](docs/windows-rtx-prototype.md)
+- [Codex Windows Handoff](docs/codex-windows-handoff.md)
 - [Architecture Documentation](docs/architecture.md)
 - [Useful Research Links](docs/useful_links.md)
 
