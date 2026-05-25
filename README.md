@@ -116,6 +116,7 @@ The next renderer work is tracked here:
 
 - [Windows RTX Prototype Plan](docs/windows-rtx-prototype.md)
 - [Codex Windows Handoff](docs/codex-windows-handoff.md)
+- [Project Memory](docs/project-memory.md)
 - [Architecture Documentation](docs/architecture.md)
 - [Useful Research Links](docs/useful_links.md)
 
